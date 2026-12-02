@@ -53,7 +53,15 @@ Para RDS, usa una URL PostgreSQL y `DB_SSLMODE=require`. En EC2, S3 se autentica
 | `GET /api/auth/me/` | Usuario autenticado |
 | `/api/obras/`, `/api/contratistas/`, `/api/categorias/`, `/api/herramientas/` | CRUD protegido |
 | `/api/prestamos/`, `/api/devoluciones/`, `/api/mantenimientos/`, `/api/alertas/` | Operación de activos |
+| `GET /api/dashboard/` | Indicadores del panel (inventario, préstamos activos/morosos, alertas, mantenimientos) |
+| `POST /api/prestamos/` con `herramientas: [ids]` y firma | Despacho: folio automático, herramientas pasan a "En obra" |
+| `POST /api/prestamos/{id}/devolver/` · `GET .../acta/` | Devolución con horómetro, firma y multa; abre mantenimiento automático si supera el umbral |
+| `POST /api/mantenimientos/{id}/finalizar/` · `.../cancelar/` | Cierre de órdenes de taller |
+| `POST /api/contratistas/{id}/bloquear/` · `.../desbloquear/` | Solo staff; queda en auditoría |
+| `GET /api/auditoria/` · `GET /api/usuarios/` | Solo staff; bitácora con verificación de hash SHA-256 y roles |
 | `/api/docs/` | Swagger / documentación interactiva |
+
+El frontend React tiene menú lateral con Inicio (panel), Herramientas (con categorías, horómetro e historial), Préstamos (despacho con selección múltiple y firma en pantalla, devolución, guía imprimible), Mantenimiento, Morosidad, Obras, Contratistas y, para staff, Auditoría y Usuarios. Todas las tablas exportan a CSV.
 
 Todos los endpoints de negocio requieren `Authorization: Bearer <access_token>`. Solo un administrador elimina recursos; los préstamos están restringidos a su propietario o a un administrador.
 
@@ -71,6 +79,8 @@ cd ..
 ### Después de reiniciar el laboratorio de AWS Academy
 
 Las IP públicas de las EC2 cambian. En CloudShell, con `eva4-key.pem` y `eva4-fix-hsts.tar.gz` en la carpeta, ejecuta `./aws_cloudshell_reactivar_y_fix_hsts.sh`: arranca EC2 y RDS, actualiza la integración y el CORS de API Gateway, actualiza el `.env` del backend y verifica las cabeceras.
+
+Para desplegar una versión nueva del código: en el equipo local `./scripts/empaquetar_funcionalidad.sh` (compila el frontend contra API Gateway y arma `eva4-funcionalidad.tar.gz`); luego en CloudShell, con ese paquete y `eva4-key.pem`, `./aws_cloudshell_deploy_funcionalidad.sh`.
 
 La última prueba se ejecuta únicamente contra la API propia desplegada y puede devolver algunos `429`, porque valida el throttling configurado.
 

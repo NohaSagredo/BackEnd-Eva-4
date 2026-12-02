@@ -210,7 +210,20 @@ Ejemplo de error 400 (test `test_validacion_valor_negativo_retorna_400`):
 
 **3.6 Integración del frontend con la API**
 
-`frontend/src/api.js` centraliza las llamadas con `fetch`: toma la URL base de `VITE_API_URL` (en AWS, la URL de API Gateway), envía los cuerpos con `Content-Type: application/json` y `JSON.stringify`, agrega `Authorization: Bearer <access>` y guarda los tokens en `localStorage`. Ante un 401 intenta renovar el token una vez; si falla, cierra la sesión. `App.jsx` implementa login, registro y CRUD de herramientas, categorías y préstamos.
+`frontend/src/api.js` centraliza las llamadas con `fetch`: toma la URL base de `VITE_API_URL` (en AWS, la URL de API Gateway), envía los cuerpos con `Content-Type: application/json` y `JSON.stringify`, agrega `Authorization: Bearer <access>` y guarda los tokens en `localStorage`. Ante un 401 intenta renovar el token una vez; si falla, cierra la sesión. `App.jsx` implementa login y registro y un menú lateral filtrado por rol; cada módulo está en `frontend/src/views/`:
+
+| Módulo | Funcionalidad | Endpoints usados |
+| --- | --- | --- |
+| Inicio | Indicadores (inventario y valor, préstamos activos y morosos, alertas), últimos despachos, mantenimientos abiertos, accesos rápidos | `GET /api/dashboard/` |
+| Herramientas | CRUD con filtros, categorías, registro de horas de uso e historial de préstamos y mantenciones por herramienta | `/api/herramientas/`, `registrar_horas`, `historial`, `/api/categorias/` |
+| Préstamos | Despacho con selección de varias herramientas disponibles, receptor y firma dibujada en pantalla; folio automático; devolución con horómetro por herramienta, observaciones, multa y firma; detalle con acta; guía de despacho imprimible | `/api/prestamos/`, `devolver`, `acta` |
+| Mantenimiento | Órdenes manuales, finalizar (costo y próximo umbral) y cancelar; las órdenes automáticas nacen en la devolución | `/api/mantenimientos/`, `finalizar`, `cancelar` |
+| Morosidad | Alertas generadas al vencer un préstamo (bloquean al contratista); regularización por staff | `/api/alertas/`, `resolver` |
+| Obras / Contratistas | CRUD; bloqueo y habilitación de contratistas (solo staff) | `/api/obras/`, `/api/contratistas/`, `bloquear`, `desbloquear` |
+| Auditoría (staff) | Bitácora de solo lectura con filtros y verificación del hash SHA-256 de cada registro | `GET /api/auditoria/` |
+| Usuarios (staff) | Usuarios y su rol (Administrador, Jefe de bodega, Operador) | `GET /api/usuarios/` |
+
+Todas las tablas exportan a CSV. Las reglas de negocio se validan en el backend y no solo en la interfaz: un contratista bloqueado, una herramienta no disponible, un despacho sin firma o un horómetro de regreso menor al de salida devuelven 400, y la devolución corre en una transacción atómica. Ante un 429 del throttling de API Gateway, `api.js` reintenta con espera creciente. Estas reglas están cubiertas por 12 pruebas adicionales en `tests_api.py` (`FlujoOperativoApiTests`), con 35 pruebas en total.
 
 **3.7 Verificación de persistencia en RDS**
 
@@ -493,7 +506,7 @@ RDS no tiene un parámetro nativo para respaldar cada 7 horas: su respaldo autom
 | 2 | Claude (Anthropic) | RDS sin acceso público, cifrada, con SG por referencia y `sslmode=require` | [RDS SSL/TLS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html) · [RDS Encryption](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html) | Aplicada | La documentación de AWS confirma KMS en reposo, aislamiento por SG y TLS en tránsito. Verificado con las evidencias 05 y 06. |
 | 3 | Claude (Anthropic) | `CORS_ALLOW_ALL_ORIGINS = True` para evitar errores al cambiar la IP del frontend | [OWASP CORS](https://owasp.org/www-community/attacks/CORS_OriginHeaderScrutiny) | Descartada | Abrir CORS a cualquier origen es una mala práctica; se usa `CORS_ALLOWED_ORIGINS` con el frontend y `localhost:5173`. |
 
-**Otros usos de la IA en el proyecto:** apoyo para generar scripts de AWS CLI (CloudShell), configurar DRF y JWT, redactar la documentación y diagnosticar la alerta HSTS de ZAP. Cada cambio se verificó con los tests automatizados (23 OK), salidas reales de `aws ... describe-*` guardadas en `evidence/` y pruebas HTTP contra la API desplegada. El detalle está en `docs/uso-de-ia.md`.
+**Otros usos de la IA en el proyecto:** apoyo para generar scripts de AWS CLI (CloudShell), configurar DRF y JWT, redactar la documentación, diagnosticar la alerta HSTS de ZAP y ampliar los módulos operativos (panel, despacho con firma, devoluciones, mantenimiento, auditoría). Cada cambio se verificó con los tests automatizados (35 OK), pruebas de punta a punta en navegador, salidas reales de `aws ... describe-*` guardadas en `evidence/` y pruebas HTTP contra la API desplegada. El detalle está en `docs/uso-de-ia.md`.
 
 ---
 

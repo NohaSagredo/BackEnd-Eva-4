@@ -367,8 +367,11 @@ class RegistroAuditoria(models.Model):
     def __str__(self):
         return f"[{self.fecha_hora.strftime('%d/%m/%Y %H:%M:%S')}] {self.usuario_nombre} -> {self.get_accion_display()} ({self.identificador_objeto})"
 
+    def calcular_hash(self):
+        cadena_hash = f"{self.fecha_hora.isoformat()}|{self.usuario_nombre}|{self.accion}|{self.identificador_objeto}|{self.ip_origen}|{self.descripcion_detalle}"
+        return hashlib.sha256(cadena_hash.encode('utf-8')).hexdigest()
+
     def save(self, *args, **kwargs):
         if not self.hash_integridad:
-            cadena_hash = f"{self.fecha_hora.isoformat()}|{self.usuario_nombre}|{self.accion}|{self.identificador_objeto}|{self.ip_origen}|{self.descripcion_detalle}"
-            self.hash_integridad = hashlib.sha256(cadena_hash.encode('utf-8')).hexdigest()
+            self.hash_integridad = self.calcular_hash()
         super().save(*args, **kwargs)

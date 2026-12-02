@@ -440,6 +440,12 @@ class BuildCorpSecurityAuditTests(TestCase):
             estado="HABILITADO"
         )
 
+        # Un operador normal no puede bloquear contratistas (acción administrativa)
+        resp_denegado = api_client.post(f'/api/contratistas/{contratista.id}/bloquear/', {'motivo': 'x'}, format='json')
+        self.assertEqual(resp_denegado.status_code, 403)
+
+        self.user.is_staff = True
+        self.user.save(update_fields=['is_staff'])
         resp_block = api_client.post(f'/api/contratistas/{contratista.id}/bloquear/', {'motivo': 'Incumplimiento de póliza faena'}, format='json')
         self.assertEqual(resp_block.status_code, 200)
 

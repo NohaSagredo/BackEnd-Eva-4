@@ -1,0 +1,10 @@
+Capturas automáticas (Chromium headless + Playwright) del frontend React contra el backend Django
+local con datos de seed_buildcorp, 02-12-2026.
+
+Flujo probado de punta a punta sin errores de consola:
+  login admin -> panel -> recorrer todos los módulos -> nuevo despacho (2 herramientas + firma)
+  -> devolución con horómetro sobre el umbral -> se abre mantenimiento automático
+  -> detalle con ambas firmas -> bitácora de auditoría con integridad verificada.
+Segundo flujo: registro y login de un operador -> no ve Auditoría ni Usuarios,
+  no ve préstamos ajenos ni botones de eliminar; #auditoria en la URL vuelve al inicio.
+Backend: 35 tests OK (python manage.py test).

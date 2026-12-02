@@ -40,6 +40,21 @@ async function refreshAccessToken() {
   return data.access
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * fetch con reintento ante 429: API Gateway limita a 2 solicitudes/s (ráfaga 5).
+ * Si una pantalla dispara varias consultas seguidas, se espera y se reintenta
+ * (hasta 4 veces, con espera creciente) en vez de mostrar un error al usuario.
+ */
+async function fetchConLimite(url, options, intentos = 4) {
+  for (let i = 0; ; i++) {
+    const res = await fetch(url, options)
+    if (res.status !== 429 || i >= intentos) return res
+    await sleep(600 * (i + 1))
+  }
+}
+
 export async function apiRequest(path, options = {}, retry = true) {
   const { access } = getTokens()
   const headers = {
@@ -51,10 +66,14 @@ export async function apiRequest(path, options = {}, retry = true) {
     headers.Authorization = `Bearer ${access}`
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetchConLimite(`${API_URL}${path}`, {
     ...options,
     headers,
   })
+
+  if (res.status === 429) {
+    throw new Error('Demasiadas solicitudes seguidas (límite de API Gateway). Espera un momento y vuelve a intentar.')
+  }
 
   if (res.status === 401 && retry) {
     const newAccess = await refreshAccessToken()
@@ -130,39 +149,36 @@ function unwrap(data) {
 }
 
 export const getMe = () => apiRequest('/api/auth/me/')
+export const getDashboard = () => apiRequest('/api/dashboard/')
 
-export const listCategorias = () => apiRequest('/api/categorias/').then(unwrap)
-export const createCategoria = (p) =>
-  apiRequest('/api/categorias/', { method: 'POST', body: JSON.stringify(p) })
-
-export const listHerramientas = (search = '', estado = '') => {
-  const params = new URLSearchParams()
-  if (search) params.set('search', search)
-  if (estado) params.set('estado', estado)
-  const qs = params.toString() ? `?${params}` : ''
-  return apiRequest(`/api/herramientas/${qs}`).then(unwrap)
+const qs = (params = {}) => {
+  const p = new URLSearchParams()
+  Object.entries(params).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) p.set(k, v) })
+  const s = p.toString()
+  return s ? `?${s}` : ''
 }
-export const createHerramienta = (p) =>
-  apiRequest('/api/herramientas/', { method: 'POST', body: JSON.stringify(p) })
-export const updateHerramienta = (id, p) =>
-  apiRequest(`/api/herramientas/${id}/`, { method: 'PATCH', body: JSON.stringify(p) })
-export const deleteHerramienta = (id) =>
-  apiRequest(`/api/herramientas/${id}/`, { method: 'DELETE' })
 
-export const listObras = () => apiRequest('/api/obras/').then(unwrap)
-export const createObra = (p) =>
-  apiRequest('/api/obras/', { method: 'POST', body: JSON.stringify(p) })
+/** CRUD genérico para un recurso REST de DRF. */
+function recurso(base) {
+  return {
+    list: (params) => apiRequest(`/api/${base}/${qs(params)}`).then(unwrap),
+    get: (id) => apiRequest(`/api/${base}/${id}/`),
+    create: (p) => apiRequest(`/api/${base}/`, { method: 'POST', body: JSON.stringify(p) }),
+    update: (id, p) => apiRequest(`/api/${base}/${id}/`, { method: 'PATCH', body: JSON.stringify(p) }),
+    remove: (id) => apiRequest(`/api/${base}/${id}/`, { method: 'DELETE' }),
+    action: (id, name, p = {}) => apiRequest(`/api/${base}/${id}/${name}/`, { method: 'POST', body: JSON.stringify(p) }),
+    detail: (id, name) => apiRequest(`/api/${base}/${id}/${name}/`),
+  }
+}
 
-export const listContratistas = () => apiRequest('/api/contratistas/').then(unwrap)
-export const createContratista = (p) =>
-  apiRequest('/api/contratistas/', { method: 'POST', body: JSON.stringify(p) })
-
-export const listPrestamos = () => apiRequest('/api/prestamos/').then(unwrap)
-export const createPrestamo = (p) =>
-  apiRequest('/api/prestamos/', { method: 'POST', body: JSON.stringify(p) })
-export const updatePrestamo = (id, p) =>
-  apiRequest(`/api/prestamos/${id}/`, { method: 'PATCH', body: JSON.stringify(p) })
-export const deletePrestamo = (id) =>
-  apiRequest(`/api/prestamos/${id}/`, { method: 'DELETE' })
+export const categorias = recurso('categorias')
+export const herramientas = recurso('herramientas')
+export const obras = recurso('obras')
+export const contratistas = recurso('contratistas')
+export const prestamos = recurso('prestamos')
+export const mantenimientos = recurso('mantenimientos')
+export const alertas = recurso('alertas')
+export const usuarios = recurso('usuarios')
+export const listAuditoria = (params) => apiRequest(`/api/auditoria/${qs(params)}`)
 
 export { API_URL }
