@@ -35,7 +35,18 @@ restantes (`python:S1313`) son IP privadas de ejemplo en el comando de carga
 de datos (`seed_buildcorp`); no son direcciones de producción ni credenciales.
 Las salidas resumidas antes/después están en
 `evidence/08-sast-dast/sonarqube_antes.txt` y
-`evidence/08-sast-dast/sonarqube_despues.txt`.
+`evidence/08-sast-dast/sonarqube_despues.txt`, y las capturas del panel
+(02-12-2026) en `sonarqube_captura_1.png` (resumen: *Quality gate Passed*,
+2.3k líneas, 0,0 % de duplicación) y `sonarqube_captura_2.png` (los 3 avisos
+en `seed_buildcorp.py`, líneas 312, 322 y 342).
+
+Nota sobre la clasificación: el panel nuevo de SonarQube (modo MQR) muestra
+esos 3 avisos como *Security issues* de severidad **Low**, con la etiqueta
+`former-hotspot`. Son los mismos 3 hallazgos `python:S1313` que la clasificación
+clásica cuenta como *code smells*; no son vulnerabilidades (en el modo clásico
+el proyecto queda con 0 vulnerabilidades y 0 bugs, como devuelve la API
+`api/measures`). Solo piden revisar que una IP fija en el código sea segura, y
+aquí son IP privadas de datos de demostración.
 
 ## Resultados DAST: OWASP ZAP Baseline
 

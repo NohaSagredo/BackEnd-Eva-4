@@ -549,7 +549,7 @@ Quedó funcionando una API REST con 8 recursos CRUD, JWT y permisos por recurso,
 | 12 | Rate limit | 60 solicitudes: 57 × 200 y 3 × 429 | 4 | `evidence/07-api-gateway/rate_limit_test.txt` |
 | 13 | CloudWatch y SNS | Métrica CPU, alarma `eva4-cpu-alta`, tópico SNS | 7 | `evidence/09-cloudwatch/cloudwatch_metrics_y_alarma.txt` |
 | 14 | Respaldos RDS | Retención 7 días, snapshot automático y manual cifrados | 8 | `evidence/10-respaldos/rds_snapshots.txt` |
-| 15 | SAST SonarQube | Antes 12 vulnerabilidades, después 0; tests OK | 2 | `evidence/08-sast-dast/sonarqube_antes.txt`, `sonarqube_despues.txt` |
+| 15 | SAST SonarQube | Antes 12 vulnerabilidades, después 0; *Quality gate Passed*; 3 avisos Low `S1313` justificados; tests OK | 2 | `evidence/08-sast-dast/sonarqube_antes.txt`, `sonarqube_despues.txt`, `sonarqube_captura_1.png`, `sonarqube_captura_2.png` |
 | 16 | DAST OWASP ZAP | Baseline sobre la URL propia: 0 altas, 4 medias, 6 bajas | 2 | `evidence/08-sast-dast/zap-reporte.html` |
 | 17 | Corrección HSTS | HSTS y cookie `Secure` en local y en AWS; reescaneo ZAP 0 altas, 4 medias, 4 bajas; 23 tests OK | 2 | `evidence/08-sast-dast/verificacion_local_hsts.txt`, `zap-reporte-despues.html`, `zap_reescaneo_resumen.txt` |
 | 18 | Persistencia en RDS | `EV4-RDS-018` creada por API Gateway y consultada en RDS con TLS activo | 1 | `evidence/03-frontend-persistencia/crear_herramienta_api_gateway.txt`, `verificar_persistencia_rds.txt` |
