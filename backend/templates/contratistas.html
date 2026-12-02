@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Contratistas — BuildCorp{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 gap-3 border-bottom pb-3">
+    <div>
+        <h1 class="page-heading">Empresas Contratistas</h1>
+        <p class="page-caption">Directorio de empresas colaboradoras, representantes legales y estado de habilitación para el retiro de herramientas.</p>
+    </div>
+    <div>
+        <a href="{% url 'contratistas_crear' %}" class="btn btn-primary d-inline-flex align-items-center gap-2 py-2 px-3 shadow-sm">
+            <i class="bi bi-plus-lg"></i>
+            <span>Nuevo Contratista</span>
+        </a>
+    </div>
+</div>
+
+<div class="card-panel mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4" style="min-width: 250px;">Empresa & RUT</th>
+                    <th>Representante Legal y Contacto</th>
+                    <th>Estado de Habilitación</th>
+                    <th>Motivo de Bloqueo</th>
+                    <th class="pe-4 text-end" style="width: 210px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in contratistas %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold text-dark small">{{ c.razon_social }}</div>
+                        <div class="mono fw-bold text-primary small mt-1">{{ c.rut }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark small">{{ c.representante_legal }}</div>
+                        <div class="text-muted small mt-1 d-flex align-items-center gap-1" style="font-size: 0.74rem;">
+                            <i class="bi bi-envelope"></i>{{ c.email }} &bull; <span class="mono"><i class="bi bi-telephone ms-1 me-1"></i>{{ c.telefono }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if c.estado == 'HABILITADO' %}
+                            <span class="status-pill success"><span class="status-dot"></span>Al día</span>
+                        {% elif c.estado == 'BLOQUEADO_MOROSIDAD' %}
+                            <span class="status-pill danger"><span class="status-dot"></span>Bloqueado por mora</span>
+                        {% else %}
+                            <span class="status-pill neutral"><span class="status-dot"></span>Suspendido</span>
+                        {% endif %}
+                    </td>
+                    <td style="max-width: 260px;">
+                        {% if c.motivo_bloqueo %}
+                            <div class="text-danger small fw-semibold">{{ c.motivo_bloqueo }}</div>
+                            {% if c.fecha_bloqueo %}
+                                <div class="mono text-muted small mt-1" style="font-size: 0.72rem;">Bloqueo: {{ c.fecha_bloqueo|date:"d/m/Y H:i" }}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">Sin atrasos activos</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-4 text-end">
+                        <div class="d-inline-flex gap-1 align-items-center justify-content-end">
+                            <a href="{% url 'contratistas_editar' c.id %}" class="btn btn-outline-secondary btn-sm py-1 px-2" title="Editar Contratista">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form method="POST" action="{% url 'contratistas' %}" class="d-inline m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="contratista_id" value="{{ c.id }}">
+                                {% if c.estado == 'HABILITADO' %}
+                                    <input type="hidden" name="accion" value="bloquear">
+                                    <input type="hidden" name="motivo" value="Bloqueo manual administrativo.">
+                                    <button type="submit" class="btn btn-outline-warning btn-sm py-1 px-2" onclick="return confirm('¿Seguro que deseas bloquear a {{ c.razon_social }}?')" title="Bloquear Contratista">
+                                        <i class="bi bi-lock"></i>
+                                    </button>
+                                {% else %}
+                                    <input type="hidden" name="accion" value="desbloquear">
+                                    <button type="submit" class="btn btn-outline-success btn-sm py-1 px-2" onclick="return confirm('¿Levantar el bloqueo a {{ c.razon_social }}?')" title="Habilitar Contratista">
+                                        <i class="bi bi-unlock"></i>
+                                    </button>
+                                {% endif %}
+                            </form>
+
+                            <form method="POST" action="{% url 'contratistas_eliminar' c.id %}" class="d-inline m-0" onsubmit="return confirm('¿Seguro que deseas eliminar el contratista {{ c.razon_social }}?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" title="Eliminar Contratista">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5 small">No hay contratistas registrados en el sistema.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+=== CLOUDWATCH METRICS (EC2 i-03489c5295f08c420) ===
+CPUUtilization datapoints (últimos 30 min):
+  - 14:24 UTC: 3.93%
+  - 14:29 UTC: 0.19%
+  - 14:34 UTC: 9.01%
+  - 14:39 UTC: 0.29%
+
+=== SNS TOPIC Y ALARMA ===
+TopicArn: arn:aws:sns:us-east-1:743830559364:eva4-alertas
+Subscription: r.p.sagredo@gmail.com (email)
+AlarmName: eva4-cpu-alta
+AlarmArn: arn:aws:cloudwatch:us-east-1:743830559364:alarm:eva4-cpu-alta
+Condition: CPUUtilization Average > 70.0% durante 2 periodos de 300 s (5 min)
+AlarmActions: ["arn:aws:sns:us-east-1:743830559364:eva4-alertas"]

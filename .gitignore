@@ -1,0 +1,43 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+env/
+venv/
+db.sqlite3
+db.sqlite3-journal
+media/
+static_root/
+staticfiles/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Node / React
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Reportes / logs temporales
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+.scannerwork/
+
+eva4-deploy.tar.gz
+eva4-fix-hsts.tar.gz
+
+# Material del enunciado (INACAP), no se publica
+EVA_4_backend.pdf
+backend_4.jpg

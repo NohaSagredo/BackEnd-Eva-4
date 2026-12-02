@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Préstamos — BuildCorp{% endblock %}
+
+{% block content %}
+<!-- HEADER CON JERARQUÍA -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 gap-3 border-bottom pb-3">
+    <div>
+        <h1 class="page-heading">Gestión de Préstamos y Despachos</h1>
+        <p class="page-caption">Seguimiento de actas de entrega, vencimientos de préstamos y comprobantes con firma digital de recepción.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'exportar_prestamos_csv' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 py-2 px-3">
+            <i class="bi bi-file-earmark-excel"></i>
+            <span>Exportar Excel</span>
+        </a>
+        <a href="{% url 'nuevo_prestamo' %}" class="btn btn-primary d-inline-flex align-items-center gap-2 py-2 px-4 shadow-sm" style="box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);">
+            <i class="bi bi-journal-plus fs-6"></i>
+            <span>Nuevo Préstamo</span>
+        </a>
+    </div>
+</div>
+
+<!-- BARRA DE FILTROS SEGMENTADA -->
+<div class="filter-toolbar mb-4">
+    <div class="filter-group">
+        <a href="{% url 'prestamos' %}" class="filter-pill {% if not estado_filtro %}active{% endif %}">
+            Todos
+        </a>
+        <a href="{% url 'prestamos' %}?estado=ACTIVO" class="filter-pill {% if estado_filtro == 'ACTIVO' %}active{% endif %}">
+            En Faena
+        </a>
+        <a href="{% url 'prestamos' %}?estado=VENCIDO_MOROSO" class="filter-pill {% if estado_filtro == 'VENCIDO_MOROSO' %}active{% endif %}">
+            Con Atraso
+        </a>
+        <a href="{% url 'prestamos' %}?estado=DEVUELTO" class="filter-pill {% if estado_filtro == 'DEVUELTO' %}active{% endif %}">
+            Devueltos
+        </a>
+    </div>
+
+    <form method="GET" action="{% url 'prestamos' %}" class="d-flex gap-2 align-items-center">
+        {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
+        <div class="input-group input-group-sm">
+            <input type="text" name="q" value="{{ query }}" placeholder="Buscar por código, contratista u obra..." class="form-control" style="min-width: 260px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+        {% if query %}
+            <a href="{% url 'prestamos' %}{% if estado_filtro %}?estado={{ estado_filtro }}{% endif %}" class="btn btn-outline-secondary btn-sm" title="Limpiar búsqueda">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- TABLA DE PRÉSTAMOS -->
+<div class="card-panel mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4" style="width: 170px;">Folio & Estado</th>
+                    <th>Contratista y Obra</th>
+                    <th>Herramientas prestadas</th>
+                    <th>Fechas del Préstamo</th>
+                    <th>Firma</th>
+                    <th class="pe-4 text-end" style="width: 190px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in prestamos %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="mono fw-bold text-primary small">{{ p.codigo_prestamo }}</div>
+                        <div class="mt-1">
+                            {% if p.estado == 'ACTIVO' %}
+                                <span class="status-pill info"><span class="status-dot"></span>En faena</span>
+                            {% elif p.estado == 'VENCIDO_MOROSO' %}
+                                <span class="status-pill danger"><span class="status-dot"></span>Atrasado</span>
+                            {% else %}
+                                <span class="status-pill neutral"><span class="status-dot"></span>Devuelto</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-dark small">{{ p.contratista.razon_social }}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="mono text-muted small" style="font-size: 0.74rem;">{{ p.contratista.rut }}</span>
+                            <span class="text-secondary small">&bull;</span>
+                            <span class="text-secondary small fw-medium d-flex align-items-center gap-1">
+                                <i class="bi bi-buildings text-muted"></i>{{ p.obra.nombre }}
+                            </span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="small text-secondary" style="line-height: 1.45;">
+                            {% for item in p.items.all %}
+                                <div>&bull; <span class="mono fw-semibold text-primary">{{ item.herramienta.codigo_inventario }}</span>: {{ item.herramienta.nombre }}</div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="mono small">
+                            <div class="text-muted" style="font-size: 0.74rem;">Salida: {{ p.fecha_prestamo|date:"d/m/Y" }}</div>
+                            <div class="fw-bold text-dark mt-1">Devolver antes de: {{ p.fecha_pactada_devolucion|date:"d/m/Y" }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if p.firma_digital_entrega %}
+                            <button type="button" onclick="mostrarFirma('{{ p.codigo_prestamo }}', '{{ p.receptor_nombre }}', '{{ p.firma_digital_entrega|escapejs }}')" class="btn btn-outline-secondary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                                <i class="bi bi-eye"></i>
+                                <span>Ver firma</span>
+                            </button>
+                        {% else %}
+                            <span class="status-pill neutral">Sin firma</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-4 text-end">
+                        <div class="d-inline-flex gap-1 align-items-center justify-content-end">
+                            <a href="{% url 'imprimir_prestamo' p.id %}" target="_blank" class="btn btn-outline-secondary btn-sm py-1 px-2 d-inline-flex align-items-center gap-1" title="Imprimir Acta de Despacho">
+                                <i class="bi bi-printer"></i>
+                                <span class="d-none d-md-inline">Acta</span>
+                            </a>
+                            {% if p.estado != 'DEVUELTO' %}
+                                <a href="{% url 'devolucion_prestamo' p.id %}" class="btn btn-primary btn-sm py-1 px-3 fw-semibold">
+                                    Devolver
+                                </a>
+                            {% else %}
+                                <span class="status-pill neutral">Finalizado</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5 small">No se encontraron préstamos registrados en el sistema.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL BOOTSTRAP PARA VER FIRMA DIGITAL -->
+<div class="modal fade" id="firmaModal" tabindex="-1" aria-labelledby="firmaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-bottom py-3 px-4 bg-light">
+                <h6 class="modal-title fw-bold text-dark mb-0" id="firmaModalLabel">Firma Registrada</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body text-center p-4 bg-white">
+                <p class="small text-muted mb-3" id="modalReceptor"></p>
+                <div class="bg-light rounded-3 p-3 border mb-3 d-flex align-items-center justify-content-center" style="min-height: 200px;">
+                    <img id="modalFirmaImg" src="" alt="Firma Registrada" class="img-fluid" style="max-height: 220px; object-fit: contain;">
+                </div>
+            </div>
+            <div class="modal-footer border-top py-2 px-4 bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function mostrarFirma(folio, receptor, dataUrl) {
+        document.getElementById('firmaModalLabel').innerText = 'Firma Digital de Recepción — ' + folio;
+        document.getElementById('modalReceptor').innerText = 'Responsable receptor: ' + receptor;
+        document.getElementById('modalFirmaImg').src = dataUrl;
+        const modal = new bootstrap.Modal(document.getElementById('firmaModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

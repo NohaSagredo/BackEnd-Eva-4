@@ -1,0 +1,8 @@
+=== 1. Autenticando contra http://127.0.0.1:8009/api/token/ ===
+Token JWT obtenido correctamente.
+
+=== 2. Creando categoría y herramienta vía API ===
+{"id":1,"categoria_nombre":"Persistencia Test","estado_display":"Disponible en Bodega","obra_nombre":null,"codigo_inventario":"PERSIST-1795702661","nombre":"Taladro Persistencia RDS","marca":"Bosch","modelo":"GSB-13","numero_serie":"","estado":"DISPONIBLE","horas_uso_acumuladas":0,"horas_proximo_mantenimiento":100,"fecha_proximo_mantenimiento":null,"bodega_actual":"Bodega Central","valor_reposicion":"95000.00","fecha_adquisicion":"2026-11-26","imagen":null,"imagen_url":"","categoria":1,"obra_actual":null}
+
+=== 3. Consultando directamente la base de datos (Django ORM / PostgreSQL) ===
+Registro verificado en BD -> id=1, codigo=PERSIST-1795702661, nombre=Taladro Persistencia RDS, estado=DISPONIBLE

@@ -1,0 +1,68 @@
+=== 1. GET /api/health/ (sin token) ===
+HTTP/1.1 200 OK
+Date: Thu, 26 Nov 2026 14:12:33 GMT
+Server: WSGIServer/0.2 CPython/3.14.7
+Content-Type: application/json
+Vary: Accept, Cookie, origin
+Allow: GET, HEAD, OPTIONS
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Frame-Options: DENY
+Content-Length: 41
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+
+{"status":"ok","service":"buildcorp-api"}
+=== 2. GET /api/herramientas/ (sin token -> debe ser 401) ===
+HTTP/1.1 401 Unauthorized
+Date: Thu, 26 Nov 2026 14:12:33 GMT
+Server: WSGIServer/0.2 CPython/3.14.7
+Content-Type: application/json
+WWW-Authenticate: Bearer realm="api"
+Vary: Accept, Cookie, origin
+Allow: GET, POST, HEAD, OPTIONS
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Frame-Options: DENY
+Content-Length: 65
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+
+{"detail":"Las credenciales de autenticación no se proveyeron."}
+=== 3. POST /api/token/ (login JWT con demo_argon2_eva4) ===
+{"refresh":"[JWT_REDACTED]","access":"[JWT_REDACTED]"}
+
+=== 4. GET /api/auth/me/ (con token JWT -> 200) ===
+HTTP/1.1 200 OK
+Date: Thu, 26 Nov 2026 14:12:33 GMT
+Server: WSGIServer/0.2 CPython/3.14.7
+Content-Type: application/json
+Vary: Accept, origin
+Allow: GET, HEAD, OPTIONS
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Frame-Options: DENY
+Content-Length: 104
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+
+{"id":1,"username":"demo_argon2_eva4","email":"demo@buildcorp.cl","is_staff":false,"is_superuser":false}
+=== 5. GET /api/herramientas/ (con token JWT -> 200) ===
+HTTP/1.1 200 OK
+Date: Thu, 26 Nov 2026 14:12:33 GMT
+Server: WSGIServer/0.2 CPython/3.14.7
+Content-Type: application/json
+Vary: Accept, origin
+Allow: GET, POST, HEAD, OPTIONS
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+X-Frame-Options: DENY
+Content-Length: 2
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+
+[]

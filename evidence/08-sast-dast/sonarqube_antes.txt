@@ -1,0 +1,22 @@
+Herramienta: SonarQube Community 26.11.0.134175
+Proyecto: buildcorp-eva4 (BuildCorp Activos EVA4)
+Fecha de análisis: 2026-11-26T16:41:04+0000
+Resultado del procesamiento: SUCCESS
+
+Métricas antes de la corrección:
+- Bugs: 0
+- Vulnerabilidades: 12
+- Code smells: 3
+- Security hotspots: 0
+- Líneas de código: 2806
+- Issues totales: 15
+
+Hallazgo corregido: python:S3752 (vistas web sin declaración explícita de
+métodos HTTP). Se encontraron 12 ocurrencias, entre ellas
+gestion_activos/views.py:140, :153, :199, :452, :524, :740, :838,
+:864, :899, :933 y :966.
+
+Advertencias de ejecución antes de corregir la configuración:
+- No se configuró sonar.tests.
+- No se pudo detectar SCM, porque el directorio entregado para análisis no
+  contiene un repositorio Git.

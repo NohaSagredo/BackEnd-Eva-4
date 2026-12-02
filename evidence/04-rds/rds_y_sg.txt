@@ -1,0 +1,24 @@
+=== RDS DESCRIBE ===
+{
+    "Identifier": "eva4-db",
+    "Endpoint": "eva4-db.cjczdt4ik8ho.us-east-1.rds.amazonaws.com",
+    "Port": 5432,
+    "Encrypted": true,
+    "Public": false,
+    "BackupRetention": 7,
+    "Status": "available"
+}
+
+=== SECURITY GROUP eva4-sg-rds (sg-0145b3a6296a9be6e) ===
+{
+    "SecurityGroupRuleId": "sgr-0cc8f7f4f5d2e9c0e",
+    "GroupId": "sg-0145b3a6296a9be6e",
+    "IsEgress": false,
+    "IpProtocol": "tcp",
+    "FromPort": 5432,
+    "ToPort": 5432,
+    "ReferencedGroupInfo": {
+        "GroupId": "sg-011831493864fc44b",
+        "UserId": "743830559364"
+    }
+}

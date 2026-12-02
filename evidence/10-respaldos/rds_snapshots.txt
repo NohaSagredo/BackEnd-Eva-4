@@ -1,0 +1,7 @@
+=== RDS BACKUPS Y SNAPSHOTS (eva4-db) ===
+BackupRetentionPeriod: 7 días
+PreferredBackupWindow: 07:15-07:45 UTC
+
+Snapshots registrados:
+1. Snapshot automático: rds:eva4-db-2026-11-26-14-28 (Status: available, Encrypted: true, KmsKeyId: arn:aws:kms:us-east-1:743830559364:key/cd7ddd04-56df-4714-8ddc-2f8ba07bab3a)
+2. Snapshot manual: eva4-snapshot-manual-202611261444 (Status: creating -> manual, Encrypted: true)

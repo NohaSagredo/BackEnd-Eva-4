@@ -1,0 +1,7 @@
+Comando ejecutado:
+backend/.venv/bin/python backend/manage.py test gestion_activos --verbosity 2
+
+Resultado:
+Ran 20 tests in 1.749s
+OK
+System check identified no issues (0 silenced).

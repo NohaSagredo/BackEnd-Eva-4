@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Devolución de Herramientas — N° {{ prestamo.codigo_prestamo }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 gap-3 border-bottom pb-3">
+    <div>
+        <h1 class="page-heading">Devolución de Herramientas</h1>
+        <p class="page-caption">Inspección técnica de retorno, actualización de horas finales de uso y acta de recepción con firma digital.</p>
+    </div>
+    <a href="{% url 'prestamos' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left"></i>
+        <span>Volver a Préstamos</span>
+    </a>
+</div>
+
+<form method="POST" action="{% url 'devolucion_prestamo' prestamo.id %}" id="devolucionForm" class="mb-4">
+    {% csrf_token %}
+    <input type="hidden" name="firma_digital_recepcion" id="firmaRecepcionInput">
+
+    <!-- FICHA RESUMEN DEL PRÉSTAMO CON JERARQUÍA -->
+    <div class="card-panel p-4 mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-6 col-md-3">
+                <div class="metric-label">Folio del Préstamo</div>
+                <div class="h5 fw-bold text-primary mb-0 mono">{{ prestamo.codigo_prestamo }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-label">Contratista Responsable</div>
+                <div class="fw-bold text-dark small">{{ prestamo.contratista.razon_social }}</div>
+                <div class="mono text-muted small" style="font-size: 0.74rem;">{{ prestamo.contratista.rut }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-label">Faena de Origen</div>
+                <div class="fw-bold text-dark small">{{ prestamo.obra.nombre }}</div>
+                <div class="text-muted small" style="font-size: 0.74rem;">Supervisor: {{ prestamo.obra.supervisor_nombre }}</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-label">Fecha Límite Pactada</div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="mono fw-bold text-dark small">{{ prestamo.fecha_pactada_devolucion|date:"d/m/Y" }}</span>
+                    {% if prestamo.estado == 'VENCIDO_MOROSO' %}
+                        <span class="status-pill danger"><span class="status-dot"></span>Con atraso</span>
+                    {% else %}
+                        <span class="status-pill success"><span class="status-dot"></span>En plazo</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- COLUMNA IZQUIERDA: HERRAMIENTAS Y CONTROL DE HORAS (7 COLS) -->
+        <div class="col-12 col-xl-7">
+            <div class="card-panel overflow-hidden h-100">
+                <div class="card-header-bar">
+                    <span class="card-title">
+                        <i class="bi bi-clock-history text-primary"></i>
+                        Herramientas y Horas Finales de Uso *
+                    </span>
+                    <span class="text-muted small">Registra el horómetro final</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Herramienta</th>
+                                <th>Horas salida</th>
+                                <th style="width: 170px;">Horas retorno *</th>
+                                <th class="pe-4">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in prestamo.items.all %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="mono fw-bold text-primary small">{{ item.herramienta.codigo_inventario }}</div>
+                                    <div class="fw-bold text-dark small">{{ item.herramienta.nombre }}</div>
+                                    <div class="mono text-muted small" style="font-size: 0.74rem;">{{ item.herramienta.categoria.nombre }} &bull; {{ item.herramienta.marca }}</div>
+                                </td>
+                                <td class="mono fw-semibold text-dark small">{{ item.horas_uso_iniciales }} hrs</td>
+                                <td>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" name="horas_final_{{ item.id }}" class="form-control mono fw-bold" value="{{ item.herramienta.horas_uso_acumuladas }}" min="{{ item.horas_uso_iniciales }}" required>
+                                        <span class="input-group-text small text-muted">hrs</span>
+                                    </div>
+                                    <div class="text-muted small mt-1" style="font-size: 0.72rem;">Límite Mto: {{ item.herramienta.horas_proximo_mantenimiento }} hrs</div>
+                                </td>
+                                <td class="pe-4">
+                                    <input type="text" name="obs_item_{{ item.id }}" class="form-control form-control-sm" placeholder="Buen estado, limpio...">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: RESPONSABLE Y FIRMA DE RECEPCIÓN (5 COLS) -->
+        <div class="col-12 col-xl-5">
+            <div class="card-panel p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h6 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-pen-fill text-primary"></i>
+                        Responsable y Firma de Devolución *
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label" for="entregadoNombre">Nombre de quién devuelve las herramientas *</label>
+                            <input type="text" name="entregado_por_nombre" id="entregadoNombre" class="form-control" value="{{ prestamo.receptor_nombre }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Bodeguero Receptor Conforme</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.username }}" disabled>
+                        </div>
+                    </div>
+
+                    <!-- CAJA DE FIRMA DIGITAL -->
+                    <div class="signature-container">
+                        <div class="d-flex justify-content-between align-items-center w-100">
+                            <label class="form-label mb-0">Firma de recepción conforme:</label>
+                            <button type="button" onclick="limpiarFirma()" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.76rem;">
+                                <i class="bi bi-eraser"></i> Limpiar firma
+                            </button>
+                        </div>
+                        <canvas id="signatureCanvas" width="480" height="150" class="w-100"></canvas>
+                        <div id="firmaStatus" class="small text-muted fw-semibold" style="font-size: 0.78rem;">
+                            Esperando firma en el recuadro...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{% url 'prestamos' %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" id="btnDevolver" class="btn btn-success d-inline-flex align-items-center gap-2 px-4 py-2 shadow-sm">
+                        <i class="bi bi-check2-circle fs-5"></i>
+                        <span>Confirmar Devolución</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('firmaStatus');
+    const firmaInput = document.getElementById('firmaRecepcionInput');
+
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    let dibujando = false;
+    let tieneTrazo = false;
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+        const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+        return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function empezar(e) {
+        e.preventDefault();
+        dibujando = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+    }
+
+    function trazar(e) {
+        if (!dibujando) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        tieneTrazo = true;
+        statusText.innerText = "✓ Firma de recepción registrada correctamente";
+        statusText.className = "small text-success fw-bold";
+    }
+
+    function terminar() {
+        if (dibujando) {
+            dibujando = false;
+            if (tieneTrazo) {
+                firmaInput.value = canvas.toDataURL('image/png');
+            }
+        }
+    }
+
+    canvas.addEventListener('mousedown', empezar);
+    canvas.addEventListener('mousemove', trazar);
+    canvas.addEventListener('mouseup', terminar);
+    canvas.addEventListener('mouseleave', terminar);
+
+    canvas.addEventListener('touchstart', empezar);
+    canvas.addEventListener('touchmove', trazar);
+    canvas.addEventListener('touchend', terminar);
+
+    function limpiarFirma() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        tieneTrazo = false;
+        firmaInput.value = "";
+        statusText.innerText = "Esperando firma en el recuadro...";
+        statusText.className = "small text-muted fw-semibold";
+    }
+
+    document.getElementById('devolucionForm').addEventListener('submit', function(e) {
+        if (!tieneTrazo || !firmaInput.value) {
+            e.preventDefault();
+            alert("Es obligatorio registrar la firma digital de recepción antes de cerrar la devolución.");
+        }
+    });
+</script>
+{% endblock %}

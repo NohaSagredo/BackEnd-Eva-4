@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Mantenimiento — BuildCorp{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 gap-3 border-bottom pb-3">
+    <div>
+        <h1 class="page-heading">Mantenimiento y Taller Mecánico</h1>
+        <p class="page-caption">Programación de servicios preventivos, reparaciones por avería técnica y registro de costos de mantenimiento.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'exportar_mantenimientos_csv' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 py-2 px-3">
+            <i class="bi bi-file-earmark-excel"></i>
+            <span>Exportar Excel</span>
+        </a>
+        <a href="{% url 'mantenimientos_crear' %}" class="btn btn-primary d-inline-flex align-items-center gap-2 py-2 px-3 shadow-sm">
+            <i class="bi bi-plus-lg"></i>
+            <span>Nuevo Mantenimiento</span>
+        </a>
+    </div>
+</div>
+
+<div class="card-panel mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4" style="min-width: 270px;">Herramienta & Orden</th>
+                    <th>Tipo y Responsable</th>
+                    <th>Horómetro y Fecha</th>
+                    <th>Estado y Costo</th>
+                    <th class="pe-4 text-end" style="width: 280px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in mantenimientos %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-3 border p-1 bg-white flex-shrink-0 shadow-xs" style="width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;">
+                                <img src="{{ m.herramienta.get_imagen_url }}" alt="{{ m.herramienta.nombre }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            </div>
+                            <div>
+                                <div class="mono fw-bold text-primary small">{{ m.codigo_orden }}</div>
+                                <div class="fw-bold text-dark small">{{ m.herramienta.nombre }}</div>
+                                <div class="mono text-muted small" style="font-size: 0.74rem;">{{ m.herramienta.codigo_inventario }} &bull; {{ m.herramienta.marca }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border small fw-semibold">{{ m.get_tipo_display }}</span>
+                        <div class="text-secondary small d-flex align-items-center gap-1 mt-1" style="font-size: 0.74rem;">
+                            <i class="bi bi-person-gear text-muted"></i>{{ m.tecnico_responsable }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="mono small fw-bold text-dark">{{ m.horas_al_momento }} hrs</div>
+                        <div class="text-muted small mt-1" style="font-size: 0.72rem;">Fecha: {{ m.fecha_programada|date:"d/m/Y" }}</div>
+                    </td>
+                    <td>
+                        <div>
+                            {% if m.estado == 'PROGRAMADO' %}
+                                <span class="status-pill warning"><span class="status-dot"></span>Programado</span>
+                            {% elif m.estado == 'EN_PROCESO' %}
+                                <span class="status-pill info"><span class="status-dot"></span>En taller</span>
+                            {% elif m.estado == 'COMPLETADO' %}
+                                <span class="status-pill success"><span class="status-dot"></span>Listo</span>
+                            {% else %}
+                                <span class="status-pill neutral"><span class="status-dot"></span>Cancelado</span>
+                            {% endif %}
+                        </div>
+                        <div class="mono small fw-semibold text-dark mt-1">
+                            {% if m.costo > 0 %}
+                                ${{ m.costo|floatformat:0 }} CLP
+                            {% else %}
+                                <span class="text-muted fw-normal" style="font-size: 0.74rem;">Sin costo</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <div class="d-inline-flex gap-2 align-items-center justify-content-end">
+                            {% if m.estado != 'COMPLETADO' and m.estado != 'CANCELADO' %}
+                                <form method="POST" action="{% url 'mantenimientos' %}" class="d-inline-flex gap-1 align-items-center m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="mantenimiento_id" value="{{ m.id }}">
+                                    <input type="number" name="costo" placeholder="Costo CLP" value="{{ m.costo|floatformat:0 }}" class="form-control form-control-sm mono text-end" style="width: 105px;">
+                                    <button type="submit" class="btn btn-success btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-1" onclick="return confirm('¿Confirmar término del mantenimiento y dejar la herramienta lista y DISPONIBLE?')" title="Finalizar Mantenimiento">
+                                        <i class="bi bi-check2"></i> Listo
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'mantenimientos_eliminar' m.id %}" class="d-inline m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" onclick="return confirm('¿Cancelar esta orden de mantenimiento?')" title="Cancelar Orden">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="status-pill neutral">Terminado</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5 small">No hay órdenes de mantenimiento registradas en el sistema.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

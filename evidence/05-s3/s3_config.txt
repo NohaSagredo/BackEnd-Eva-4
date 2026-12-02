@@ -1,0 +1,12 @@
+=== S3 CONFIG (eva4-buildcorp-743830559364-us-east-1) ===
+PublicAccessBlockConfiguration:
+  BlockPublicAcls: true
+  IgnorePublicAcls: true
+  BlockPublicPolicy: true
+  RestrictPublicBuckets: true
+
+ServerSideEncryptionConfiguration:
+  SSEAlgorithm: AES256
+
+Versioning:
+  Status: Enabled

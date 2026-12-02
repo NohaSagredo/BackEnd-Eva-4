@@ -1,0 +1,24 @@
+=== Verificación local de la corrección ZAP (HSTS y cookie Secure) ===
+Fecha: 2026-12-02 11:10 UTC
+Entorno: Gunicorn local (127.0.0.1:8765), DEBUG=False, BEHIND_HTTPS_PROXY=True
+Alcance: verificación local; el reescaneo ZAP del despliegue requiere ejecutar scripts/aws_cloudshell_fix_hsts.sh
+
+--- Antes (evidencia 16, ZAP sobre API Gateway, 26-11-2026) ---
+Strict-Transport-Security Header Not Set (10035, riesgo bajo): /api/, /api/health/, /prestamos/, POST /login/
+Cookie Without Secure Flag (10011, riesgo bajo): csrftoken en /, /login/
+
+--- Después: curl -I /api/health/ ---
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';
+Strict-Transport-Security: max-age=31536000
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+
+--- Después: curl -I /login/ (cookie CSRF) ---
+HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=31536000
+Set-Cookie: csrftoken=<omitido>; expires=Wed, 01 Dec 2027 11:10:06 GMT; Max-Age=31449600; Path=/; SameSite=Lax; Secure
+
+--- Tests automatizados (manage.py test) ---
+Ran 23 tests in 1.574s
+OK

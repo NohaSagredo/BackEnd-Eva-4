@@ -1,0 +1,5 @@
+=== VERIFICACIÓN S3 CON ROL DE INSTANCIA (LabInstanceProfile) ===
+Bucket: eva4-buildcorp-743830559364-us-east-1
+Objeto subido vía boto3 desde eva4-backend: pruebas/verificacion_eva4.txt
+URL prefirmada generada (expiración 300 s):
+S3_PRESIGNED_URL_OK= https://eva4-buildcorp-743830559364-us-east-1.s3.amazonaws.com/pruebas/verificac...

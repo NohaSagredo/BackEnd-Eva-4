@@ -1,0 +1,26 @@
+Herramienta: SonarQube Community 26.11.0.134175
+Proyecto: buildcorp-eva4 (BuildCorp Activos EVA4)
+Fecha de análisis: 2026-11-26T16:42:52+0000
+Resultado del procesamiento: SUCCESS
+Advertencias: 0
+
+Métricas después de la corrección:
+- Bugs: 0
+- Vulnerabilidades: 0
+- Code smells: 3
+- Security hotspots: 0
+- Líneas de código: 2300
+- Issues totales: 3
+
+Los tres avisos restantes son python:S1313 (MINOR) en
+gestion_activos/management/commands/seed_buildcorp.py, líneas 312, 322 y
+342. Corresponden a IP privadas (192.168.1.50, .55 y .60) usadas únicamente
+como datos de demostración del comando seed_buildcorp; no son endpoints de
+producción ni secretos.
+
+Corrección aplicada:
+- Se usó @require_GET en vistas de lectura, impresión y exportación.
+- logout_view declara explícitamente GET y POST para mantener compatibilidad
+  con la interfaz existente.
+- sonar.tests, sonar.test.inclusions y sonar.scm.disabled se configuraron para
+  separar pruebas del código productivo y eliminar advertencias de análisis.

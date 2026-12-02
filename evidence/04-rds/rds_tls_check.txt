@@ -1,0 +1,5 @@
+=== VERIFICACIÓN TLS DESDE DJANGO HACIA RDS ===
+Consulta ejecutada en eva4-backend (18.234.87.199) contra eva4-db.cjczdt4ik8ho.us-east-1.rds.amazonaws.com:
+SQL: SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+Resultado: RDS_SSL_ACTIVE= (True,)
+Modo configurado en Django: DB_SSLMODE=require
