@@ -8,5 +8,5 @@
    - RDS `eva4-db` (mostrando `Encrypted: Yes`, `Publicly accessible: No`, `Backup retention: 7 days`).
    - Security Group `sg-rds` (regla de entrada puerto `5432` apuntando a `sg-backend`).
    - Bucket S3 (Block Public Access activado, cifrado AES256, versionado).
-3. **Confirmar correo de suscripción SNS:** revisa el correo de suscripción de `eva4-alertas` y confirma el enlace de AWS.
+3. **Suscripción SNS:** confirmada por correo el 02-12-2026 (`eva4-alertas`).
 4. **Repositorio:** publicado en https://github.com/NohaSagredo/BackEnd-Eva-4 (02-12-2026).
