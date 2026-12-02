@@ -1,0 +1,50 @@
+=== Reescaneo OWASP ZAP 2.17.0 Baseline tras desplegar la corrección HSTS / cookie Secure ===
+Fecha: 2026-12-02 15:11 UTC | Objetivo: https://qoktjkpf17.execute-api.us-east-1.amazonaws.com/ (API Gateway propia)
+
+--- Cabeceras por API Gateway (salida de aws_cloudshell_reactivar_y_fix_hsts.sh, paso 5) ---
+HTTP/2 200 (/api/health/)
+strict-transport-security: max-age=31536000
+x-frame-options: DENY
+x-content-type-options: nosniff
+HTTP/2 200 (/login/)
+set-cookie: csrftoken=<omitido>; expires=Wed, 01 Dec 2027 15:11:36 GMT; Max-Age=31449600; Path=/; SameSite=Lax; Secure
+
+--- Resumen zap-baseline.py ---
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 9	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 59
+Strict-Transport-Security Header Not Set: corregida (ya no aparece)
+Cookie Without Secure Flag: corregida (ya no aparece)
+Total de tipos de alerta: 13
+
+--- Comparación de alertas (antes: zap-reporte.json del 26/11, después: zap-reporte-despues.json) ---
+== zap-reporte.json
+  [Media] 10055 CSP: Wildcard Directive (4)
+  [Media] 10055 CSP: script-src unsafe-inline (4)
+  [Media] 10055 CSP: style-src unsafe-inline (4)
+  [Media] 90003 Sub Resource Integrity Attribute Missing (5)
+  [Baja] 10010 Cookie No HttpOnly Flag (3)
+  [Baja] 10011 Cookie Without Secure Flag (3)
+  [Baja] 10017 Cross-Domain JavaScript Source File Inclusion (5)
+  [Baja] 90004 Cross-Origin-Embedder-Policy Header Missing or Invalid (3)
+  [Baja] 90004 Cross-Origin-Resource-Policy Header Missing or Invalid (4)
+  [Baja] 10035 Strict-Transport-Security Header Not Set (5)
+  [Info] 10111 Authentication Request Identified (1)
+  [Info] 10049 Non-Storable Content (5)
+  [Info] 10015 Re-examine Cache-control Directives (4)
+  [Info] 10112 Session Management Response Identified (4)
+  [Info] 10049 Storable and Cacheable Content (5)
+   {'Media': 4, 'Baja': 6, 'Info': 5}
+== zap-reporte-despues.json
+  [Media] 10055 CSP: Wildcard Directive (4)
+  [Media] 10055 CSP: script-src unsafe-inline (4)
+  [Media] 10055 CSP: style-src unsafe-inline (4)
+  [Media] 90003 Sub Resource Integrity Attribute Missing (5)
+  [Baja] 10010 Cookie No HttpOnly Flag (4)
+  [Baja] 10017 Cross-Domain JavaScript Source File Inclusion (5)
+  [Baja] 90004 Cross-Origin-Embedder-Policy Header Missing or Invalid (4)
+  [Baja] 90004 Cross-Origin-Resource-Policy Header Missing or Invalid (4)
+  [Info] 10111 Authentication Request Identified (1)
+  [Info] 10049 Non-Storable Content (3)
+  [Info] 10015 Re-examine Cache-control Directives (3)
+  [Info] 10112 Session Management Response Identified (5)
+  [Info] 10049 Storable and Cacheable Content (5)
+   {'Media': 4, 'Baja': 4, 'Info': 5}

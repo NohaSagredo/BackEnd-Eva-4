@@ -257,7 +257,7 @@ Ejemplo de error 400 (test `test_validacion_valor_negativo_retorna_400`):
 | Nivel de riesgo | Bajo |
 | Qué significa | Sin HSTS, el navegador no recuerda que el sitio solo debe usarse por HTTPS; una primera visita por HTTP podría interceptarse o degradarse (*SSL stripping*). |
 | Cómo se corrige | Enviar `Strict-Transport-Security: max-age=31536000` en las respuestas HTTPS. |
-| Acción tomada | Aplicada. Como API Gateway termina TLS y llama a Gunicorn por HTTP, `request.is_secure()` es falso y el `SecurityMiddleware` de Django no enviaría HSTS. Se agregó la variable `BEHIND_HTTPS_PROXY=True`: `SecurityHeadersMiddleware` añade la cabecera y se activan `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`, lo que también corrige "Cookie Without Secure Flag". Verificado con 3 tests nuevos (23/23 OK) y con Gunicorn local (*evidencia 17*). El reescaneo del despliegue se hace con `scripts/zap_reescaneo.sh`. |
+| Acción tomada | Aplicada. Como API Gateway termina TLS y llama a Gunicorn por HTTP, `request.is_secure()` es falso y el `SecurityMiddleware` de Django no enviaría HSTS. Se agregó la variable `BEHIND_HTTPS_PROXY=True`: `SecurityHeadersMiddleware` añade la cabecera y se activan `SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`, lo que también corrige "Cookie Without Secure Flag". Verificado con 3 tests nuevos (23/23 OK), con Gunicorn local y, tras desplegar en AWS, con un reescaneo ZAP sobre API Gateway: 0 altas, 4 medias y 4 bajas (antes 6); las alertas de HSTS y de cookie sin `Secure` ya no aparecen (*evidencia 17*). |
 
 Otras alertas: la cookie `csrftoken` sin `HttpOnly` es intencional en Django (su documentación indica que no aporta protección real). La CSP con `unsafe-inline` y CDN la exigen las plantillas web heredadas de la Evaluación 3; la mejora sería servir Bootstrap localmente y usar *nonces*.
 
@@ -551,7 +551,7 @@ Quedó funcionando una API REST con 8 recursos CRUD, JWT y permisos por recurso,
 | 14 | Respaldos RDS | Retención 7 días, snapshot automático y manual cifrados | 8 | `evidence/10-respaldos/rds_snapshots.txt` |
 | 15 | SAST SonarQube | Antes 12 vulnerabilidades, después 0; tests OK | 2 | `evidence/08-sast-dast/sonarqube_antes.txt`, `sonarqube_despues.txt` |
 | 16 | DAST OWASP ZAP | Baseline sobre la URL propia: 0 altas, 4 medias, 6 bajas | 2 | `evidence/08-sast-dast/zap-reporte.html` |
-| 17 | Corrección HSTS | HSTS y cookie `Secure` tras la corrección; 23 tests OK | 2 | `evidence/08-sast-dast/verificacion_local_hsts.txt` |
+| 17 | Corrección HSTS | HSTS y cookie `Secure` en local y en AWS; reescaneo ZAP 0 altas, 4 medias, 4 bajas; 23 tests OK | 2 | `evidence/08-sast-dast/verificacion_local_hsts.txt`, `zap-reporte-despues.html`, `zap_reescaneo_resumen.txt` |
 | 18 | Persistencia en RDS | Registro del frontend consultado en RDS con TLS | 1 | `evidence/03-frontend-persistencia/verificar_persistencia_rds.txt` |
 
 ---

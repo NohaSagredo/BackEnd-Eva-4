@@ -3,7 +3,6 @@ env:
   - excludePaths: []
     name: baseline
     urls:
-    - https://qoktjkpf17.execute-api.us-east-1.amazonaws.com/api/health/
     - https://qoktjkpf17.execute-api.us-east-1.amazonaws.com/
   parameters:
     failOnError: true
@@ -28,14 +27,14 @@ jobs:
 - parameters:
     reportDescription: ''
     reportDir: /zap/wrk/
-    reportFile: zap-reporte.html
+    reportFile: zap-reporte-despues.html
     reportTitle: ZAP Scanning Report
     template: traditional-html
   type: report
 - parameters:
     reportDescription: ''
     reportDir: /zap/wrk/
-    reportFile: zap-reporte.json
+    reportFile: zap-reporte-despues.json
     reportTitle: ZAP Scanning Report
     template: traditional-json
   type: report

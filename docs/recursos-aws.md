@@ -19,5 +19,5 @@
 - **Block Public Access:** Todos en `true` · **Cifrado:** `AES256` · **Versionado:** `Enabled`
 
 ## EC2
-- **`eva4-backend`:** `i-03489c5295f08c420` · IP `18.234.87.199` · DNS `ec2-18-234-87-199.compute-1.amazonaws.com` (IAM Instance Profile: `LabInstanceProfile`)
-- **`eva4-frontend`:** `i-09aba71b7a9088329` · IP `184.73.67.44` · DNS `ec2-184-73-67-44.compute-1.amazonaws.com`
+- **`eva4-backend`:** `i-03489c5295f08c420` · IP `44.220.136.92` · DNS `ec2-44-220-136-92.compute-1.amazonaws.com` (IAM Instance Profile: `LabInstanceProfile`)
+- **`eva4-frontend`:** `i-09aba71b7a9088329` · IP `98.81.246.17` (las IP públicas cambian al reiniciar el laboratorio; valores del 02-12-2026)

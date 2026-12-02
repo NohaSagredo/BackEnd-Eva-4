@@ -18,7 +18,7 @@
 | 14 | Respaldos RDS | `evidence/10-respaldos/rds_snapshots.txt` | Retención de 7 días, respaldo automático y snapshot manual cifrado. |
 | 15 | SAST SonarQube | `evidence/08-sast-dast/sonarqube_antes.txt`, `sonarqube_despues.txt`, `tests_despues_correccion.txt` | Antes: 12 vulnerabilidades `python:S3752`. Corrección con `@require_GET`; después: 0 vulnerabilidades, 3 *code smells* justificados y 20 tests OK. |
 | 16 | DAST OWASP ZAP | `evidence/08-sast-dast/zap-reporte.html`, `zap-reporte.json`, `zap.yaml` | Baseline pasivo sobre la URL propia de API Gateway: 0 alertas altas, 4 medias, 6 bajas; alerta HSTS analizada en `docs/informe-sast-dast.md`. |
-| 17 | Corrección HSTS y cookie Secure | `evidence/08-sast-dast/verificacion_local_hsts.txt` | Tras la alerta ZAP: cabecera `Strict-Transport-Security` y `csrftoken; Secure` en Gunicorn local; 23 tests OK. |
+| 17 | Corrección HSTS y cookie Secure | `evidence/08-sast-dast/verificacion_local_hsts.txt`, `zap-reporte-despues.html`, `zap-reporte-despues.json`, `zap_reescaneo_resumen.txt` | Verificación local (23 tests OK) y despliegue en AWS: cabecera HSTS y `csrftoken; Secure` por API Gateway. Reescaneo ZAP: 0 altas, 4 medias, 4 bajas; las alertas 10035 y 10011 ya no aparecen. |
 | 18 | Persistencia en RDS | Pendiente de generar: `evidence/03-frontend-persistencia/verificar_persistencia_rds.txt` | Registro creado desde el frontend y consultado desde la EC2 backend contra RDS, con host, versión de PostgreSQL y TLS. Script: `scripts/aws_cloudshell_verificar_rds.sh`. |
 
-Las evidencias 01 a 17 están generadas. La 18 requiere el laboratorio de AWS activo (ver `HUMAN_TASKS.md`). El análisis de los resultados SAST/DAST está en [informe-sast-dast.md](informe-sast-dast.md).
+Las evidencias 01 a 17 están generadas. La 18 se genera con `scripts/aws_cloudshell_verificar_rds.sh` en CloudShell (ver `HUMAN_TASKS.md`). El análisis de los resultados SAST/DAST está en [informe-sast-dast.md](informe-sast-dast.md).
