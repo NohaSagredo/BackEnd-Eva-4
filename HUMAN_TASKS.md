@@ -13,4 +13,4 @@
    - Security Group `sg-rds` (regla de entrada puerto `5432` apuntando a `sg-backend`).
    - Bucket S3 (Block Public Access activado, cifrado AES256, versionado).
 3. **Confirmar correo de suscripción SNS:** revisa el correo de suscripción de `eva4-alertas` y confirma el enlace de AWS.
-4. **Completar los datos personales de `INFORME.md`:** el informe ya está redactado completo; solo quedan entre corchetes la escuela/área, tu nombre, el docente, la fecha, el enlace del repositorio de esta evaluación (el de `../Enlace a repositorio.txt` es el de la Evaluación 3) y el nombre de la herramienta de IA en la sección 11. Cuando generes la evidencia 18, cámbiala de "Pendiente" a generada en `docs/indice-evidencias.md`.
+4. **Publicar el repositorio:** los datos de `INFORME.md` ya están completos y el repositorio local tiene su primer commit. Falta crearlo en GitHub: `gh repo create NohaSagredo/BackEnd-Eva-4 --public --source . --remote origin --push` (el enlace ya figura en la sección 1.5 del informe). Cuando generes la evidencia 18, cámbiala de "Pendiente" a generada en `docs/indice-evidencias.md`.
