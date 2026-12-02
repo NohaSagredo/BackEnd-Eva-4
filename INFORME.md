@@ -553,6 +553,7 @@ Quedó funcionando una API REST con 8 recursos CRUD, JWT y permisos por recurso,
 | 16 | DAST OWASP ZAP | Baseline sobre la URL propia: 0 altas, 4 medias, 6 bajas | 2 | `evidence/08-sast-dast/zap-reporte.html` |
 | 17 | Corrección HSTS | HSTS y cookie `Secure` en local y en AWS; reescaneo ZAP 0 altas, 4 medias, 4 bajas; 23 tests OK | 2 | `evidence/08-sast-dast/verificacion_local_hsts.txt`, `zap-reporte-despues.html`, `zap_reescaneo_resumen.txt` |
 | 18 | Persistencia en RDS | `EV4-RDS-018` creada por API Gateway y consultada en RDS con TLS activo | 1 | `evidence/03-frontend-persistencia/crear_herramienta_api_gateway.txt`, `verificar_persistencia_rds.txt` |
+| 19 | Capturas de consola AWS | RDS cifrada, SG 5432 solo desde el backend, S3 con Block Public Access y versionado | 5, 6 | `evidence/11-capturas-consola/` |
 
 ---
 
