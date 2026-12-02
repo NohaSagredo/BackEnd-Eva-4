@@ -59,6 +59,21 @@ aws apigatewayv2 update-api --api-id "$API_ID" --region "$REGION" \
   --query 'CorsConfiguration.AllowOrigins'
 
 echo ""
+echo "=== 2b. Permitiendo SSH desde la IP actual de CloudShell ==="
+# CloudShell cambia de IP pública entre sesiones; la regla original del puerto 22
+# apuntaba a la IP de la sesión anterior (solo /32, nunca 0.0.0.0/0).
+MI_IP="$(curl -s https://checkip.amazonaws.com | tr -d '[:space:]')/32"
+for inst in "$EC2_BACKEND" "$EC2_FRONTEND"; do
+  SG=$(aws ec2 describe-instances --instance-ids "$inst" --region "$REGION" \
+    --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
+  aws ec2 authorize-security-group-ingress --group-id "$SG" --protocol tcp --port 22 \
+    --cidr "$MI_IP" --region "$REGION" >/dev/null 2>&1 \
+    && echo "SSH permitido desde $MI_IP en $SG" \
+    || echo "La regla SSH desde $MI_IP ya existía en $SG"
+done
+sleep 5
+
+echo ""
 echo "=== 3. Desplegando la corrección en el backend ==="
 scp "${SSH_OPTS[@]}" eva4-fix-hsts.tar.gz ubuntu@"${BACKEND_IP}":~/eva4-fix-hsts.tar.gz
 ssh "${SSH_OPTS[@]}" ubuntu@"${BACKEND_IP}" bash -s <<REMOTE_BE
