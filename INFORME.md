@@ -214,9 +214,9 @@ Ejemplo de error 400 (test `test_validacion_valor_negativo_retorna_400`):
 
 **3.7 Verificación de persistencia en RDS**
 
-- Operación realizada: crear una herramienta desde el frontend (pasa por API Gateway hacia la EC2 backend).
+- Operación realizada: registro de un usuario, login JWT y creación de la herramienta `EV4-RDS-018` con el mismo flujo del frontend, por API Gateway hacia la EC2 backend (HTTP 201).
 - Consulta usada: desde la EC2 backend, `scripts/aws_cloudshell_verificar_rds.sh` ejecuta en Django `Herramienta.objects.order_by('-id')[:5]` junto a `SELECT version()` y `SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()`, mostrando el host de RDS y que la conexión usa TLS.
-- Resultado: la creación por API Gateway está en la evidencia 11; la consulta a RDS, en la evidencia 18. La evidencia 04 muestra el mismo flujo (creación por API y consulta a la BD) en el entorno local.
+- Resultado (02-12-2026): la consulta devuelve `id=2 | EV4-RDS-018 | Esmeril angular (evidencia 18) | DISPONIBLE`, con host `eva4-db.cjczdt4ik8ho.us-east-1.rds.amazonaws.com`, PostgreSQL 18.3 y `TLS activo en la conexión: True` (evidencia 18). La creación por API Gateway también está en la evidencia 11. La evidencia 04 muestra el mismo flujo (creación por API y consulta a la BD) en el entorno local.
 
 ---
 
@@ -552,7 +552,7 @@ Quedó funcionando una API REST con 8 recursos CRUD, JWT y permisos por recurso,
 | 15 | SAST SonarQube | Antes 12 vulnerabilidades, después 0; tests OK | 2 | `evidence/08-sast-dast/sonarqube_antes.txt`, `sonarqube_despues.txt` |
 | 16 | DAST OWASP ZAP | Baseline sobre la URL propia: 0 altas, 4 medias, 6 bajas | 2 | `evidence/08-sast-dast/zap-reporte.html` |
 | 17 | Corrección HSTS | HSTS y cookie `Secure` en local y en AWS; reescaneo ZAP 0 altas, 4 medias, 4 bajas; 23 tests OK | 2 | `evidence/08-sast-dast/verificacion_local_hsts.txt`, `zap-reporte-despues.html`, `zap_reescaneo_resumen.txt` |
-| 18 | Persistencia en RDS | Registro del frontend consultado en RDS con TLS | 1 | `evidence/03-frontend-persistencia/verificar_persistencia_rds.txt` |
+| 18 | Persistencia en RDS | `EV4-RDS-018` creada por API Gateway y consultada en RDS con TLS activo | 1 | `evidence/03-frontend-persistencia/crear_herramienta_api_gateway.txt`, `verificar_persistencia_rds.txt` |
 
 ---
 

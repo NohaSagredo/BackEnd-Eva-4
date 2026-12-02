@@ -1,0 +1,12 @@
+=== Evidencia 18 (parte 1): creación por API Gateway con JWT — 2026-12-02 ===
+Flujo igual al del frontend React (http://98.81.246.17), contra https://qoktjkpf17.execute-api.us-east-1.amazonaws.com/api
+
+1) POST /api/auth/register/  -> {"id":3,"username":"demo_eva4","email":"demo@buildcorp.cl"}   (contraseña con Argon2; no se muestra)
+2) POST /api/token/          -> 200, token "access" JWT obtenido (omitido)
+3) POST /api/herramientas/   (Authorization: Bearer <omitido>)
+   HTTP 201
+   {"id":2,"categoria_nombre":"Demolición","codigo_inventario":"EV4-RDS-018","nombre":"Esmeril angular (evidencia 18)",
+    "marca":"Makita","modelo":"GA9020","estado":"DISPONIBLE","bodega_actual":"Bodega Central",
+    "valor_reposicion":"89990.00","fecha_adquisicion":"2026-12-02","categoria":2}
+
+Parte 2 (consulta directa a RDS desde la EC2 backend): verificar_persistencia_rds.txt

@@ -16,6 +16,6 @@ Estado general del proyecto siguiendo `PLAN_EVA4.md`.
 
 ## Pendiente
 
-1. Evidencia 18: `scripts/aws_cloudshell_verificar_rds.sh` en CloudShell tras crear una herramienta desde el frontend.
+Nada técnico. Evidencia 18 generada el 02-12-2026 (`EV4-RDS-018` en RDS con TLS).
 
 Hecho el 02-12-2026: laboratorio reactivado (backend `44.220.136.92`, frontend `98.81.246.17`), corrección HSTS desplegada y reescaneo ZAP.

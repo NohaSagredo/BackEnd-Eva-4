@@ -1,0 +1,12 @@
+~ $ bash aws_cloudshell_verificar_rds.sh | tee verificar_persistencia_rds.txt
+=== Verificación de persistencia en RDS desde eva4-backend (44.220.136.92) ===
+Fecha: 2026-12-02 15:24:04 UTC
+22 objects imported automatically (use -v 2 for details).
+
+Motor: postgresql | PostgreSQL 18.3 on x86_64-pc-linux-gnu
+Host:  eva4-db.cjczdt4ik8ho.us-east-1.rds.amazonaws.com
+TLS activo en la conexión: True
+Total de herramientas en RDS: 2
+Últimas 5 herramientas (más reciente primero):
+  id=2 | EV4-RDS-018 | Esmeril angular (evidencia 18) | DISPONIBLE | categoría=Demolición
+  id=1 | ROT-001 | Rotomartillo | DISPONIBLE | categoría=Demolición
