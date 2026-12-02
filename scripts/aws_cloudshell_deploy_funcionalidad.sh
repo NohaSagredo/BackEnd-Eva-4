@@ -96,6 +96,25 @@ rm -rf ~/fe-nuevo && mkdir -p ~/fe-nuevo
 tar -xzf ~/$PKG -C ~/fe-nuevo frontend/dist
 sudo rm -rf /var/www/html/*
 sudo cp -r ~/fe-nuevo/frontend/dist/* /var/www/html/
+# index.html sin caché (siempre apunta al bundle nuevo); los assets llevan hash y se cachean.
+sudo tee /etc/nginx/sites-available/default >/dev/null <<'NGINX'
+server {
+    listen 80 default_server;
+    root /var/www/html;
+    index index.html;
+    location = /index.html {
+        add_header Cache-Control "no-cache, must-revalidate";
+    }
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+    location / {
+        try_files \$uri \$uri/ /index.html;
+        add_header Cache-Control "no-cache, must-revalidate";
+    }
+}
+NGINX
+sudo nginx -t
 sudo systemctl restart nginx
 systemctl is-active nginx
 REMOTE_FE
