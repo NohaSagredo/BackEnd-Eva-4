@@ -1,0 +1,14 @@
+Despliegue en AWS de la versión con funcionalidad completa (02-12-2026, CloudShell)
+scripts/aws_cloudshell_deploy_funcionalidad.sh
+
+Backend EC2 44.220.136.92 | Frontend EC2 98.81.246.17 | API Gateway qoktjkpf17
+- Migraciones: No migrations to apply. | manage.py check: sin problemas
+- Tests en la EC2 backend: Found 35 test(s); el script usa set -o pipefail y continuó, por lo que pasaron.
+- buildcorp (Gunicorn): active | nginx: active
+Verificación por API Gateway:
+  health: 200
+  dashboard sin token (esperado 401): 401
+  auditoria sin token (esperado 401): 401
+  strict-transport-security: max-age=31536000
+Comprobación desde el equipo local: http://98.81.246.17/ sirve assets/index-BQ9wyce6.js,
+el mismo bundle generado por scripts/empaquetar_funcionalidad.sh.
